@@ -2,7 +2,11 @@
 from pathlib import Path
 import argparse,ast,hashlib,json,shutil,subprocess,sys,zipfile,uuid
 B=Path(__file__).resolve().parent;ROOT=B.parents[1];P=B/'payload'
-parser=argparse.ArgumentParser();group=parser.add_mutually_exclusive_group();group.add_argument('--signed-drivers',type=Path);group.add_argument('--test-pc',action='store_true');parser.add_argument('--output',type=Path);ui_group=parser.add_mutually_exclusive_group();ui_group.add_argument('--ui-asar',type=Path);ui_group.add_argument('--ui-dir',type=Path);args=parser.parse_args()
+parser=argparse.ArgumentParser();group=parser.add_mutually_exclusive_group();group.add_argument('--signed-drivers',type=Path);group.add_argument('--test-pc',action='store_true');parser.add_argument('--output',type=Path);ui_group=parser.add_mutually_exclusive_group();ui_group.add_argument('--ui-asar',type=Path);ui_group.add_argument('--ui-dir',type=Path)
+parser.add_argument('--baseline-payload', type=Path, default=ROOT/'work/prototype-installer-20261118/payload')
+parser.add_argument('--firewall-daemon', type=Path)
+parser.add_argument('--intake-dll', type=Path)
+args=parser.parse_args()
 channel='internal-preview' if args.signed_drivers else 'internal-test' if args.test_pc else 'isolated-lab'
 # Use the install engine as the single release version source.
 version=next(ast.literal_eval(n.value) for n in ast.parse((B/'src/setup_engine.py').read_text(encoding='utf-8-sig')).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='VERSION' for t in n.targets))
@@ -12,13 +16,15 @@ def digest(path):
 def copytree(src,dst):
     shutil.copytree(src,dst,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','.venv','*.egg-info','.git','dist','build','*.status.json'))
 P.mkdir(exist_ok=True)
-baseline=ROOT/'work/prototype-installer-20261118/payload'
+baseline=args.baseline_payload
 for name in ('python','ui','firewall','bridge'):
     source=args.ui_dir if name=='ui' and args.ui_dir else baseline/name
     if name=='ui' and args.ui_dir:
         for required in ('ransom0-ui.exe','resources/app.asar','resources/app.asar.unpacked'):
             if not (source/required).exists():raise SystemExit('Incomplete matched UI package: '+required)
     copytree(source,P/name)
+if args.firewall_daemon:
+    shutil.copy2(args.firewall_daemon, P/'firewall/r0-fw-daemon.exe')
 if args.ui_asar:
     shutil.copy2(args.ui_asar,P/'ui/resources/app.asar')
     unpacked=Path(str(args.ui_asar)+'.unpacked')
@@ -28,8 +34,12 @@ if args.ui_asar:
     if target.exists():shutil.rmtree(target)
     shutil.copytree(unpacked,target)
 from build_intake import build as build_intake
-build_intake()
+if not args.intake_dll:
+    build_intake()
 copytree(B/'backend',P/'backend')
+if args.intake_dll:
+    (P/'backend/native').mkdir(exist_ok=True)
+    shutil.copy2(args.intake_dll, P/'backend/native/rg_intake.dll')
 (P/'setup').mkdir(exist_ok=True)
 for f in (B/'src').glob('*.py'):shutil.copy2(f,P/'setup'/f.name)
 (P/'drivers').mkdir(exist_ok=True)
