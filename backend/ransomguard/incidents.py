@@ -71,7 +71,7 @@ class SimulationEffects:
 
 class IncidentController:
     def __init__(self, outbox: Outbox, effects: SimulationEffects, *, benign_threshold: float = 0.2,
-                 malicious_threshold: float = 0.8):
+                 malicious_threshold: float = 0.75):
         if type(effects) is not SimulationEffects:
             raise TypeError("This milestone permits simulation effects only")
         if not (0 <= benign_threshold < malicious_threshold <= 1):

@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 
 
-def evaluate(records, *, benign=0.2, malicious=0.8):
+def evaluate(records, *, benign=0.2, malicious=0.75):
     if not isinstance(records,list) or not 1 <= len(records) <= 100000:
         raise ValueError('Expected 1..100000 labelled cases')
     if any(type(v) not in (int,float) or not math.isfinite(v) for v in (benign,malicious)) or not 0 <= benign < malicious <= 1:
@@ -54,7 +54,7 @@ def evaluate(records, *, benign=0.2, malicious=0.8):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input',required=True);parser.add_argument('--output',required=True)
-    parser.add_argument('--benign',type=float,default=.2);parser.add_argument('--malicious',type=float,default=.8)
+    parser.add_argument('--benign',type=float,default=.2);parser.add_argument('--malicious',type=float,default=.75)
     args=parser.parse_args()
     source=Path(args.input)
     if source.stat().st_size>16*1024*1024:raise ValueError('Evaluation input exceeds 16 MiB')

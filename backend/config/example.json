@@ -9,7 +9,7 @@
     "mode": "live_opt_in_or_simulation",
     "thresholds_are_demo_only": true,
     "benign_threshold": 0.2,
-    "malicious_threshold": 0.8
+    "malicious_threshold": 0.75
   },
   "recovery": {
     "protected_root": "C:\\RansomGuardLab\\Protected",

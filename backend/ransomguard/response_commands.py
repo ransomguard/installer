@@ -43,7 +43,7 @@ def thresholds_from_config(config: dict[str, Any]) -> ResponseThresholds:
     if not isinstance(decision, dict) or decision.get("thresholds_are_demo_only") is not True:
         raise ValueError("This RC requires explicit acknowledgement of uncalibrated demo thresholds")
     return ResponseThresholds(benign=decision.get("benign_threshold", 0.2),
-                              malicious=decision.get("malicious_threshold", 0.8))
+                              malicious=decision.get("malicious_threshold", 0.75))
 
 
 def recovery_plan_from_file(path: str) -> RecoveryPlan:

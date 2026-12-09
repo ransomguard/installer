@@ -36,7 +36,7 @@ New implementation:
   The paired Electron change is IPC-only; the renderer source is unchanged.
 
 Operational limits:
-- JEV thresholds 0.2/0.8 are still uncalibrated demo values, not a validated false-
+- JEV thresholds 0.2/0.75 are still uncalibrated demo values, not a validated false-
   positive policy. Do not equate the harmless VM exercise with real malware coverage.
 - VSS recovery uses an approved finite manifest. Kernel pre-operation paths alone
   do not establish complete affected-file coverage or a successful write.

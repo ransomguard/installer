@@ -1,0 +1,3 @@
+fafa0030b592be1f9a203f091883e75d6592af5c7898a68ff5e6b9de30ef1f59  Ransom0_install.exe
+d97502e1383ccfd97cd7dee2ab88726bada3fe364f3e427df69b609755ccba1a  Ransom0-Check.exe
+ad3756ad9f1752357d890d901ed41e2aa99aa1e6a5816f014ba98da6ca07cfce  payload-manifest.json

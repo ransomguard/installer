@@ -2,7 +2,7 @@
 import argparse, ast, ctypes, hashlib, json, os, re, shutil, subprocess, sys, time, uuid
 from pathlib import Path
 
-VERSION='0.6.0-preview.26'
+VERSION='0.6.0-preview.27'
 APP=Path(os.environ.get('ProgramFiles',r'C:\Program Files'))/'RansomGuard'
 DATA=Path(os.environ.get('ProgramData',r'C:\ProgramData'))/'RansomGuard'
 TASKS=('RansomGuard-InteractiveStartup','RansomGuard-PassiveSupervisor','RansomGuard-HourlySnapshot','RansomGuard-SnapshotRetention')
@@ -282,6 +282,9 @@ foreach($p in $items){$p.Refresh();if(!$p.HasExited -and $p.Path -eq $i.path){$p
     if not existing_scope:
         save(base/'protection-status.json',preparation)
     config=load(base/'response-config.json') or load(installroot/'backend/config/example.json')
+    decision = config['decision']
+    if decision.get('malicious_threshold') == 0.8 and decision.get('benign_threshold', 0.2) < 0.75:
+        decision['malicious_threshold'] = 0.75
     if existing_scope:config['recovery'].update(protected_root=folder,volume_root=volume)
     save(base/'response-config.json',config)
     save(base/'scope-settings-enabled.json',{'schema_version':1})

@@ -30,7 +30,7 @@ from .recovery import RecoveryEngine, RecoveryPlan
 @dataclass(frozen=True)
 class ResponseThresholds:
     benign: float = 0.2
-    malicious: float = 0.8
+    malicious: float = 0.75
 
     def __post_init__(self) -> None:
         if any(type(x) not in (float, int) or not math.isfinite(x) for x in (self.benign, self.malicious)):

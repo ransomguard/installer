@@ -137,7 +137,7 @@ class ResponseTests(unittest.TestCase):
         self.assertEqual([a for a,_ in self.fake_fw.calls].count('off'), 1)
 
     def test_fresh_b_still_ambiguous_keeps_hold_without_termination(self):
-        self.jev.score = 0.79
+        self.jev.score = 0.7499
         self.respond_b(incident_id='fresh-b')
         evidence = {'reassessment_prior_changed_paths':['a'], 'verified_write_effects':{
             'changed_relative_paths':['a','b'], 'files_unverified':0, 'bounded_scan_incomplete':False}}
@@ -148,6 +148,7 @@ class ResponseTests(unittest.TestCase):
         self.assertTrue(self.fake_fw.active)
 
     def test_malicious_b_requires_exit_and_verified_restore_before_release(self):
+        self.jev.score = 0.79
         item = self.respond_b(recovery_plan=sample_recovery_plan())
         self.assertEqual(item.state, "RELEASED")
         self.assertTrue(item.exit_confirmed)
